@@ -13,6 +13,8 @@ function getConfig() {
         ENABLE_MAL: 'true',
         ENABLE_TMDB: 'true',
         ENABLE_IMDB: 'true',
+        ENABLE_OFFLINE_DB: 'true',
+        ENABLE_RSS_ENRICHMENT: 'true',
         TMDB_API_KEY: process.env.TMDB_API_KEY || '',
         IMDB_API_KEY: process.env.IMDB_API_KEY || ''
     };

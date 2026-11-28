@@ -71,4 +71,6 @@ app.listen(conf.PORT, () => {
             console.error('DB Cleanup error:', e);
         }
     }, 60 * 60 * 1000); // 1 hour
+    // Schedule Offline Anime DB auto-sync (daily)
+    require('./services/offlineDb').scheduleAutoSync();
 });

@@ -4,6 +4,8 @@ const db = require('../database/db');
 const config = require('../config');
 const apiFetcher = require('../services/apiFetcher');
 const regexCleaner = require('../services/cleaner');
+const offlineDb = require('../services/offlineDb');
+const releaseParser = require('../services/releaseParser');
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'animarr-secret-key-change-me';
@@ -56,16 +58,56 @@ router.get('/stats', async (req, res) => {
         const logsTotal = db.prepare('SELECT COUNT(*) as count FROM Logs').get().count;
         const cacheTotal = db.prepare('SELECT COUNT(*) as count FROM PersistentCache').get().count;
         const logs24h = db.prepare("SELECT COUNT(*) as count FROM Logs WHERE timestamp > datetime('now', '-24 hours')").get().count;
-        
+        const okCount = db.prepare('SELECT COUNT(*) as count FROM Logs WHERE prowlarr_response_code = 200').get().count;
+        const successRate = logsTotal > 0 ? Math.round((okCount / logsTotal) * 100) : 100;
+
         res.json({
             logsTotal,
             cacheTotal,
             logs24h,
-            successRate: 100 // Placeholder
+            successRate,
+            offlineDb: offlineDb.getStatus()
         });
     } catch (e) {
         res.status(500).json({ error: e.message });
     }
+});
+
+// Offline DB Status & Manual Sync
+router.get('/offline-db/status', (req, res) => {
+    try {
+        res.json(offlineDb.getStatus());
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
+router.post('/offline-db/sync', async (req, res) => {
+    try {
+        await offlineDb.syncOfflineDb(true);
+        res.json({ success: true, status: offlineDb.getStatus() });
+    } catch (e) {
+        res.status(500).json({ error: e.message, status: offlineDb.getStatus() });
+    }
+});
+
+// Test RSS Release Parsing + Offline Match
+router.post('/test-rss-parse', (req, res) => {
+    const { title, target } = req.body;
+    if (!title) return res.status(400).json({ error: 'Title required' });
+
+    const requesterType = target || 'both';
+    const mediaTypeHint = requesterType === 'radarr' ? 'MOVIE' : (requesterType === 'sonarr' ? 'TV' : null);
+    const parsed = releaseParser.parseReleaseTitle(title);
+    const match = offlineDb.lookupBestMatchForRss(parsed.cleanTitle, mediaTypeHint);
+    const output = regexCleaner.applyOutputRules(title, requesterType);
+
+    res.json({
+        rawTitle: parsed.rawTitle,
+        cleanTitle: parsed.cleanTitle,
+        match,
+        output
+    });
 });
 
 // Logs

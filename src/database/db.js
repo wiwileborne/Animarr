@@ -65,6 +65,35 @@ db.exec(`
         action_taken TEXT,
         prowlarr_response_code INTEGER
     );
+
+    CREATE TABLE IF NOT EXISTS OfflineAnime (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        primary_title TEXT NOT NULL,
+        media_type TEXT,
+        tvdb_id TEXT,
+        tmdb_id TEXT,
+        imdb_id TEXT,
+        anilist_id TEXT,
+        mal_id TEXT,
+        anidb_id TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS OfflineAnimeTitles (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        anime_id INTEGER NOT NULL,
+        title TEXT NOT NULL,
+        normalized_title TEXT NOT NULL,
+        is_primary BOOLEAN DEFAULT 0,
+        FOREIGN KEY (anime_id) REFERENCES OfflineAnime(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_offline_anime_tvdb ON OfflineAnime(tvdb_id);
+    CREATE INDEX IF NOT EXISTS idx_offline_anime_tmdb ON OfflineAnime(tmdb_id);
+    CREATE INDEX IF NOT EXISTS idx_offline_anime_imdb ON OfflineAnime(imdb_id);
+    CREATE INDEX IF NOT EXISTS idx_offline_anime_anilist ON OfflineAnime(anilist_id);
+    CREATE INDEX IF NOT EXISTS idx_offline_anime_mal ON OfflineAnime(mal_id);
+    CREATE INDEX IF NOT EXISTS idx_offline_titles_norm ON OfflineAnimeTitles(normalized_title);
+    CREATE INDEX IF NOT EXISTS idx_offline_titles_anime ON OfflineAnimeTitles(anime_id);
 `);
 
 // Insert default regex rules if the table is empty

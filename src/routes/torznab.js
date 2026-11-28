@@ -4,6 +4,7 @@ const xml2js = require('xml2js');
 const db = require('../database/db');
 const config = require('../config');
 const cleaner = require('../services/cleaner');
+const rssEnricher = require('../services/rssEnricher');
 const { getAlternateTitles, getTitleById, getTitlesFromIds } = require('../services/apiFetcher');
 
 const router = express.Router();
@@ -75,25 +76,66 @@ router.get('/', async (req, res) => {
             }
 
             
-            console.log(`[Proxy] Proxying to: ${fullUrl} (t=${req.query.t})`);
-            
-            const response = await axios.get(fullUrl, { 
-                params: proxyParams, 
-                responseType: 'stream',
+            const tParam = String(req.query.t || '').toLowerCase();
+            const isRssSearch = tParam !== 'caps' && (tParam === '' || tParam === 'search' || tParam === 'tvsearch' || tParam === 'movie');
+            const hasOutputRules = !!db.prepare('SELECT 1 FROM OutputRegexRules WHERE is_active = 1').get();
+            const shouldEnrichRss = isRssSearch && (conf.ENABLE_RSS_ENRICHMENT === 'true' || hasOutputRules);
+
+            console.log(`[Proxy] Proxying to: ${fullUrl} (t=${req.query.t}, rssEnrich=${shouldEnrichRss})`);
+
+            if (!shouldEnrichRss) {
+                const response = await axios.get(fullUrl, { 
+                    params: proxyParams, 
+                    responseType: 'stream',
+                    headers: {
+                        'Accept': 'text/xml, application/xml, */*'
+                    },
+                    maxRedirects: 0,
+                    validateStatus: null 
+                });
+                
+                if (response.status >= 300 && response.status < 400) {
+                    console.warn(`[Proxy] Prowlarr redirect detected: ${response.headers.location}`);
+                }
+
+                res.status(response.status);
+                response.headers['content-type'] && res.set('Content-Type', response.headers['content-type']);
+                return response.data.pipe(res);
+            }
+
+            const response = await axios.get(fullUrl, {
+                params: proxyParams,
+                responseType: 'text',
+                timeout: 15000,
                 headers: {
                     'Accept': 'text/xml, application/xml, */*'
                 },
                 maxRedirects: 0,
-                validateStatus: null 
+                validateStatus: null
             });
-            
+
             if (response.status >= 300 && response.status < 400) {
                 console.warn(`[Proxy] Prowlarr redirect detected: ${response.headers.location}`);
             }
 
+            if (response.status === 200 && typeof response.data === 'string' && response.data.includes('<rss')) {
+                const result = await rssEnricher.enrichRssXml(response.data, requesterType);
+                if (result.enrichedCount > 0 || result.regexModifiedCount > 0) {
+                    logRequest(
+                        '[RSS Sync]',
+                        `${result.totalItems} items`,
+                        [{ title: `+${result.enrichedCount} IDs, ${result.regexModifiedCount} regex`, source: 'RSS Enricher' }],
+                        'rss_enriched',
+                        200
+                    );
+                }
+                res.set('Content-Type', response.headers['content-type'] || 'text/xml; charset=utf-8');
+                return res.status(200).send(result.xml);
+            }
+
             res.status(response.status);
             response.headers['content-type'] && res.set('Content-Type', response.headers['content-type']);
-            return response.data.pipe(res);
+            return res.send(response.data);
         } catch (error) {
             console.error('[Proxy] Prowlarr proxy error:', error.message);
             const status = error.response?.status || 500;

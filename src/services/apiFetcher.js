@@ -3,6 +3,7 @@ const Bottleneck = require('bottleneck');
 const config = require('../config');
 const db = require('../database/db');
 const regexCleaner = require('./cleaner');
+const offlineDb = require('./offlineDb');
 
 // Rate Limiters to prevent IP bans
 const jikanLimiter = new Bottleneck({ maxConcurrent: 1, minTime: 1050 }); // Jikan allows 3/sec, 60/min. 1050ms ensures < 60/min.
@@ -173,6 +174,22 @@ async function getAlternateTitles(query, bypassCache = false, target = 'both') {
         } catch (e) { }
     }
 
+    // 0. Check Offline DB first (instant, zero API keys needed)
+    const conf = config.getConfig();
+    if (conf.ENABLE_OFFLINE_DB === 'true') {
+        let offlineResults = offlineDb.lookupTitlesByQuery(cleaned);
+        if (offlineResults.length === 0 && query && query !== cleaned) {
+            offlineResults = offlineDb.lookupTitlesByQuery(query);
+        }
+        if (offlineResults.length > 0) {
+            try {
+                const thirtyDaysFromNow = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+                db.prepare('INSERT OR REPLACE INTO PersistentCache (key, value, expires_at) VALUES (?, ?, ?)').run(cacheKey, JSON.stringify(offlineResults), thirtyDaysFromNow);
+            } catch (e) { }
+            return offlineResults;
+        }
+    }
+
     // Run APIs in parallel with cleaned query
     const results = await Promise.all([
         searchAniList(cleaned),
@@ -336,13 +353,26 @@ async function getAlternateTitles(query, bypassCache = false, target = 'both') {
  */
 async function getTitlesFromIds({ tvdbid, imdbid, tmdbid } = {}) {
     const conf = config.getConfig();
-    if (!conf.TMDB_API_KEY) return [];
 
     const cacheKey = `ids_v4_${tvdbid || ''}_${imdbid || ''}_${tmdbid || ''}`;
     try {
         const cached = db.prepare('SELECT value FROM PersistentCache WHERE key = ? AND expires_at > CURRENT_TIMESTAMP').get(cacheKey);
         if (cached) return JSON.parse(cached.value);
     } catch (e) { }
+
+    // 0. Check Offline DB first (instant, works without TMDB_API_KEY)
+    if (conf.ENABLE_OFFLINE_DB === 'true') {
+        const offlineResults = offlineDb.lookupByIds({ tvdbid, imdbid, tmdbid });
+        if (offlineResults.length > 0) {
+            try {
+                const thirtyDays = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+                db.prepare('INSERT OR REPLACE INTO PersistentCache (key, value, expires_at) VALUES (?, ?, ?)').run(cacheKey, JSON.stringify(offlineResults), thirtyDays);
+            } catch (e) { }
+            return offlineResults;
+        }
+    }
+
+    if (!conf.TMDB_API_KEY) return [];
 
     const titleSources = new Map(); // Map of Title -> { sources: Set, isFrench: boolean }
     let tmdbInternalId = null;

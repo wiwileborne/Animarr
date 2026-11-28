@@ -14,12 +14,12 @@
     <div id="login-screen" class="screen hidden">
         <div class="glass-card login-card">
             <img src="img/Icone256x256.png" alt="Animarr Logo" class="login-logo">
-            <h1>Animarr</h1>
-            <p>Enter admin password to continue</p>
+            <h1 data-i18n="app_name">Animarr</h1>
+            <p data-i18n="login_subtitle">Enter admin password to continue</p>
             <form id="login-form">
-                <input type="text" id="username" placeholder="Username" required>
-                <input type="password" id="password" placeholder="Password" required>
-                <button type="submit" class="btn">Login</button>
+                <input type="text" id="username" placeholder="Username" data-i18n-placeholder="username" required>
+                <input type="password" id="password" placeholder="Password" data-i18n-placeholder="password" required>
+                <button type="submit" class="btn" data-i18n="login_btn">Login</button>
             </form>
             <div id="login-error" class="error-text"></div>
         </div>
@@ -31,22 +31,26 @@
             <div class="brand">
                 <img src="img/Icone256x256.png" alt="Logo" class="sidebar-logo">
                 <div>
-                    <h2>Animarr</h2>
-                    <span>Torznab Proxy</span>
+                    <h2 data-i18n="app_name">Animarr</h2>
+                    <span data-i18n="app_subtitle">Torznab Proxy</span>
                 </div>
             </div>
             <ul class="nav-links">
-                <li class="active" data-tab="overview">Overview</li>
-                <li data-tab="logs">Logs</li>
-                <li data-tab="dictionary">Dictionary</li>
-                <li data-tab="regex">Cleaner Rules</li>
-                <li data-tab="outputregex">Prowlarr Rules</li>
-                <li data-tab="metadata">API Search</li>
-                <li data-tab="config">Settings</li>
-                <li data-tab="guide" style="color: #60a5fa;">Setup Guide</li>
+                <li class="active" data-tab="overview" data-i18n="nav_overview">Overview</li>
+                <li data-tab="logs" data-i18n="nav_logs">Logs</li>
+                <li data-tab="dictionary" data-i18n="nav_dictionary">Dictionary</li>
+                <li data-tab="regex" data-i18n="nav_regex">Cleaner Rules</li>
+                <li data-tab="outputregex" data-i18n="nav_outputregex">Prowlarr Rules</li>
+                <li data-tab="metadata" data-i18n="nav_metadata">API Search</li>
+                <li data-tab="config" data-i18n="nav_settings">Settings</li>
+                <li data-tab="guide" style="color: #60a5fa;" data-i18n="nav_guide">Setup Guide</li>
             </ul>
             <div class="nav-footer">
-                <button id="logout-btn" class="btn btn-outline hidden">Logout</button>
+                <div class="lang-switcher">
+                    <button class="lang-btn active" data-lang="en">🇺🇸 EN</button>
+                    <button class="lang-btn" data-lang="fr">🇫🇷 FR</button>
+                </div>
+                <button id="logout-btn" class="btn btn-outline hidden" data-i18n="logout_btn">Logout</button>
             </div>
         </nav>
 
@@ -54,24 +58,28 @@
             <!-- Overview Tab -->
             <section id="tab-overview" class="tab-content active">
                 <header>
-                    <h2>System Overview</h2>
+                    <h2 data-i18n="overview_title">System Overview</h2>
                 </header>
                 <div class="stats-grid">
                     <div class="glass-card stat-card">
-                        <span class="stat-label">Total Requests</span>
+                        <span class="stat-label" data-i18n="stat_total">Total Requests</span>
                         <span id="stat-total-req" class="stat-value">0</span>
                     </div>
                     <div class="glass-card stat-card">
-                        <span class="stat-label">Success Rate</span>
+                        <span class="stat-label" data-i18n="stat_success">Success Rate</span>
                         <span id="stat-success-rate" class="stat-value">100%</span>
                     </div>
                     <div class="glass-card stat-card">
-                        <span class="stat-label">Cached Items</span>
+                        <span class="stat-label" data-i18n="stat_cache">Cached Items</span>
                         <span id="stat-cache-total" class="stat-value">0</span>
                     </div>
                     <div class="glass-card stat-card">
-                        <span class="stat-label">Last 24h</span>
+                        <span class="stat-label" data-i18n="stat_24h">Last 24h</span>
                         <span id="stat-logs-24h" class="stat-value">0</span>
+                    </div>
+                    <div class="glass-card stat-card">
+                        <span class="stat-label" data-i18n="stat_offline_db">Offline Anime DB</span>
+                        <span id="stat-offline-count" class="stat-value">0</span>
                     </div>
                 </div>
             </section>
@@ -79,35 +87,35 @@
             <!-- API Search Tab -->
             <section id="tab-metadata" class="tab-content hidden">
                 <header>
-                    <h2>Metadata API Lookup</h2>
+                    <h2 data-i18n="metadata_title">Metadata API Lookup</h2>
                 </header>
 
                 <div class="glass-card tester-card">
-                    <h3>Search by Title</h3>
-                    <p style="color: #94a3b8; margin-bottom: 1rem; font-size: 0.9rem;">
+                    <h3 data-i18n="search_title_label">Search by Title</h3>
+                    <p style="color: #94a3b8; margin-bottom: 1rem; font-size: 0.9rem;" data-i18n="search_title_desc">
                         Search AniList, MAL, TMDB &amp; IMDB by text. Cleaner rules are applied before searching.
                     </p>
                     <div class="tester-input">
-                        <input type="text" id="search-api-query" placeholder="Enter anime or movie title..." class="search-input" style="flex: 1;">
+                        <input type="text" id="search-api-query" placeholder="Enter anime or movie title..." data-i18n-placeholder="search_title_ph" class="search-input" style="flex: 1;">
                         <select id="search-api-target" class="search-input" style="max-width: 150px; margin: 0 10px;">
-                            <option value="both">Both (Default)</option>
-                            <option value="sonarr">Sonarr Rules</option>
-                            <option value="radarr">Radarr Rules</option>
+                            <option value="both" data-i18n="target_both">Both (Default)</option>
+                            <option value="sonarr" data-i18n="target_sonarr">Sonarr Rules</option>
+                            <option value="radarr" data-i18n="target_radarr">Radarr Rules</option>
                         </select>
-                        <button id="run-api-search" class="btn">Search APIs</button>
+                        <button id="run-api-search" class="btn" data-i18n="btn_search">Search APIs</button>
                     </div>
                 </div>
 
                 <div class="glass-card tester-card" style="margin-top: 1rem;">
-                    <h3>Search by ID</h3>
-                    <p style="color: #94a3b8; margin-bottom: 1rem; font-size: 0.9rem;">
+                    <h3 data-i18n="search_id_label">Search by ID</h3>
+                    <p style="color: #94a3b8; margin-bottom: 1rem; font-size: 0.9rem;" data-i18n="search_id_desc">
                         Lookup all alternative titles from TMDB using an external ID (same method used when Sonarr/Radarr send IDs).
                     </p>
                     <div class="tester-input">
-                        <input type="text" id="search-id-tmdb" placeholder="TMDB ID (e.g. 378064)" class="search-input" style="flex: 1;">
-                        <input type="text" id="search-id-imdb" placeholder="IMDB ID (e.g. tt5323662)" class="search-input" style="flex: 1;">
-                        <input type="text" id="search-id-tvdb" placeholder="TVDB ID (e.g. 305074)" class="search-input" style="flex: 1;">
-                        <button id="run-id-search" class="btn">Lookup by ID</button>
+                        <input type="text" id="search-id-tmdb" placeholder="TMDB ID (e.g. 378064)" data-i18n-placeholder="tmdb_id_ph" class="search-input" style="flex: 1;">
+                        <input type="text" id="search-id-imdb" placeholder="IMDB ID (e.g. tt5323662)" data-i18n-placeholder="imdb_id_ph" class="search-input" style="flex: 1;">
+                        <input type="text" id="search-id-tvdb" placeholder="TVDB ID (e.g. 305074)" data-i18n-placeholder="tvdb_id_ph" class="search-input" style="flex: 1;">
+                        <button id="run-id-search" class="btn" data-i18n="btn_lookup">Lookup by ID</button>
                     </div>
                 </div>
 
@@ -116,9 +124,9 @@
                         <table id="api-results-table">
                             <thead>
                                 <tr>
-                                    <th>Found Title</th>
-                                    <th>Source(s)</th>
-                                    <th>Action</th>
+                                    <th data-i18n="col_found_title">Found Title</th>
+                                    <th data-i18n="col_sources">Source(s)</th>
+                                    <th data-i18n="col_action">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -129,22 +137,22 @@
                 </div>
             </section>
 
-            <!-- Settings Tab -->
+            <!-- Logs Tab -->
             <section id="tab-logs" class="tab-content hidden">
                 <header>
-                    <h2>Recent Intercepts</h2>
-                    <button id="refresh-logs" class="btn btn-sm">Refresh</button>
+                    <h2 data-i18n="logs_title">Recent Intercepts</h2>
+                    <button id="refresh-logs" class="btn btn-sm" data-i18n="btn_refresh">Refresh</button>
                 </header>
                 <div class="glass-card table-container">
                     <table id="logs-table">
                         <thead>
                             <tr>
-                                <th>Time</th>
-                                <th>Original Query</th>
-                                <th>Cleaned Query</th>
-                                <th>Resolved Titles</th>
-                                <th>Action</th>
-                                <th>Code</th>
+                                <th data-i18n="col_time">Time</th>
+                                <th data-i18n="col_orig_query">Original Query</th>
+                                <th data-i18n="col_clean_query">Cleaned Query</th>
+                                <th data-i18n="col_resolved">Resolved Titles</th>
+                                <th data-i18n="col_action_taken">Action</th>
+                                <th data-i18n="col_code">Code</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -153,66 +161,66 @@
                     </table>
                 </div>
                 <div class="pagination-controls">
-                    <button id="prev-logs" class="btn btn-sm btn-outline">Previous</button>
-                    <span id="page-info-logs">Page 1</span>
-                    <button id="next-logs" class="btn btn-sm btn-outline">Next</button>
+                    <button id="prev-logs" class="btn btn-sm btn-outline" data-i18n="btn_prev">Previous</button>
+                    <span id="page-info-logs" data-i18n="page_info" data-i18n-args='{"page":1}'>Page 1</span>
+                    <button id="next-logs" class="btn btn-sm btn-outline" data-i18n="btn_next">Next</button>
                 </div>
             </section>
 
             <!-- Dictionary Tab -->
             <section id="tab-dictionary" class="tab-content hidden">
                 <header>
-                    <h2>Custom Dictionary</h2>
+                    <h2 data-i18n="dict_title">Custom Dictionary</h2>
                     <div class="header-actions">
-                        <button id="export-dict" class="btn btn-sm btn-outline">Export</button>
-                        <button id="import-btn" class="btn btn-sm btn-outline">Import</button>
-                        <input type="text" id="search-dict" placeholder="Search title..." class="search-input">
-                        <button id="add-dict-btn" class="btn btn-sm">Add Entry</button>
+                        <button id="export-dict" class="btn btn-sm btn-outline" data-i18n="btn_export">Export</button>
+                        <button id="import-btn" class="btn btn-sm btn-outline" data-i18n="btn_import">Import</button>
+                        <input type="text" id="search-dict" placeholder="Search title..." data-i18n-placeholder="search_dict_ph" class="search-input">
+                        <button id="add-dict-btn" class="btn btn-sm" data-i18n="btn_add_entry">Add Entry</button>
                     </div>
                 </header>
                 
                 <div id="add-dict-form" class="glass-card hidden form-card">
-                    <h3>Add Dictionary Entry</h3>
+                    <h3 data-i18n="form_dict_title">Add Dictionary Entry</h3>
                     <form id="form-dict">
                         <div class="form-group">
-                            <label>Original Title (Cleaned)</label>
-                            <input type="text" id="dict-original" placeholder="e.g. Shingeki no Kyojin" required>
+                            <label data-i18n="lbl_orig_title">Original Title (Cleaned)</label>
+                            <input type="text" id="dict-original" placeholder="e.g. Shingeki no Kyojin" data-i18n-placeholder="orig_title_ph" required>
                         </div>
                         <div class="form-group">
-                            <label>Alternate Titles (JSON Array)</label>
-                            <input type="text" id="dict-alternates" placeholder='e.g. ["Attack on Titan", "AOT"]' required>
+                            <label data-i18n="lbl_alt_titles">Alternate Titles (JSON Array)</label>
+                            <input type="text" id="dict-alternates" placeholder='e.g. ["Attack on Titan", "AOT"]' data-i18n-placeholder="alt_titles_ph" required>
                         </div>
                         <div class="form-row">
                             <div class="form-group">
-                                <label>TMDB ID</label>
+                                <label data-i18n="lbl_tmdb_id">TMDB ID</label>
                                 <input type="text" id="dict-tmdb-id" placeholder="e.g. 378064">
                             </div>
                             <div class="form-group">
-                                <label>MAL ID</label>
+                                <label data-i18n="lbl_mal_id">MAL ID</label>
                                 <input type="text" id="dict-mal-id" placeholder="e.g. 28851">
                             </div>
                             <div class="form-group">
-                                <label>AniList ID</label>
+                                <label data-i18n="lbl_anilist_id">AniList ID</label>
                                 <input type="text" id="dict-anilist-id" placeholder="e.g. 20954">
                             </div>
                         </div>
                         <div class="form-row">
                             <div class="form-group">
-                                <label>IMDB ID</label>
+                                <label data-i18n="lbl_imdb_id">IMDB ID</label>
                                 <input type="text" id="dict-imdb-id" placeholder="e.g. tt5323662">
                             </div>
                             <div class="form-group">
-                                <label>TVDB ID</label>
+                                <label data-i18n="lbl_tvdb_id">TVDB ID</label>
                                 <input type="text" id="dict-tvdb-id" placeholder="e.g. 305074">
                             </div>
                             <div class="form-group" style="flex: 0 0 100px; align-items: center; justify-content: flex-end; display: flex;">
-                                <label style="margin-right: 10px;">Anime?</label>
+                                <label style="margin-right: 10px;" data-i18n="lbl_is_anime">Anime?</label>
                                 <input type="checkbox" id="dict-is-anime" style="width: 20px; height: 20px;">
                             </div>
                         </div>
                         <div class="form-actions">
-                            <button type="submit" class="btn">Save</button>
-                            <button type="button" class="btn btn-outline" id="cancel-dict-btn">Cancel</button>
+                            <button type="submit" class="btn" data-i18n="btn_save">Save</button>
+                            <button type="button" class="btn btn-outline" id="cancel-dict-btn" data-i18n="btn_cancel">Cancel</button>
                         </div>
                     </form>
                 </div>
@@ -221,10 +229,10 @@
                     <table id="dict-table">
                         <thead>
                             <tr>
-                                <th>Original Title</th>
-                                <th>Alternates</th>
-                                <th>Source</th>
-                                <th>Actions</th>
+                                <th data-i18n="col_orig_title">Original Title</th>
+                                <th data-i18n="col_alternates">Alternates</th>
+                                <th data-i18n="col_source">Source</th>
+                                <th data-i18n="col_actions">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -233,69 +241,69 @@
                     </table>
                 </div>
                 <div class="pagination-controls">
-                    <button id="prev-dict" class="btn btn-sm btn-outline">Previous</button>
-                    <span id="page-info-dict">Page 1</span>
-                    <button id="next-dict" class="btn btn-sm btn-outline">Next</button>
+                    <button id="prev-dict" class="btn btn-sm btn-outline" data-i18n="btn_prev">Previous</button>
+                    <span id="page-info-dict" data-i18n="page_info" data-i18n-args='{"page":1}'>Page 1</span>
+                    <button id="next-dict" class="btn btn-sm btn-outline" data-i18n="btn_next">Next</button>
                 </div>
             </section>
 
             <!-- Regex Tab -->
             <section id="tab-regex" class="tab-content hidden">
                 <header>
-                    <h2>Regex Cleaner Rules</h2>
-                    <button id="add-regex-btn" class="btn btn-sm">Add Rule</button>
+                    <h2 data-i18n="regex_title">Regex Cleaner Rules</h2>
+                    <button id="add-regex-btn" class="btn btn-sm" data-i18n="btn_add_rule">Add Rule</button>
                 </header>
 
                 <div class="glass-card tester-card">
-                    <h3>Regex Tester</h3>
+                    <h3 data-i18n="tester_title">Regex Tester</h3>
                     <div class="tester-input">
-                        <input type="text" id="test-title" placeholder="Enter a title to test rules..." style="flex: 1;">
+                        <input type="text" id="test-title" placeholder="Enter a title to test rules..." data-i18n-placeholder="tester_ph" style="flex: 1;">
                         <select id="test-target" class="search-input" style="max-width: 150px; margin: 0 10px;">
-                            <option value="both">Both Apps</option>
-                            <option value="sonarr">Sonarr Only</option>
-                            <option value="radarr" selected>Radarr Only</option>
+                            <option value="both" data-i18n="target_both_apps">Both Apps</option>
+                            <option value="sonarr" data-i18n="target_sonarr_only">Sonarr Only</option>
+                            <option value="radarr" selected data-i18n="target_radarr_only">Radarr Only</option>
                         </select>
-                        <button id="run-test" class="btn">Test Now</button>
+                        <button id="run-test" class="btn" data-i18n="btn_test">Test Now</button>
                     </div>
                     <div id="test-result" class="test-result-box hidden">
-                        <div><strong>Original:</strong> <span id="res-orig"></span></div>
-                        <div><strong>Cleaned (Search):</strong> <span id="res-cleaned"></span></div>
-                        <div><strong>Output (Transformed):</strong> <span id="res-output"></span></div>
+                        <div><strong data-i18n="res_original">Original:</strong> <span id="res-orig"></span></div>
+                        <div><strong data-i18n="res_cleaned">Cleaned (Search):</strong> <span id="res-cleaned"></span></div>
+                        <div><strong data-i18n="res_output">Output (Transformed):</strong> <span id="res-output"></span></div>
                     </div>
                 </div>
 
                 <div id="add-regex-form" class="glass-card hidden form-card">
-                    <h3>Add Regex Rule</h3>
+                    <h3 data-i18n="form_regex_title">Add Regex Rule</h3>
                     <form id="form-regex">
                         <div class="form-group">
-                            <label>Pattern (Regex string)</label>
-                            <input type="text" id="regex-pattern" placeholder="e.g. (The Movie|Movie)" required>
+                            <label data-i18n="lbl_pattern">Pattern (Regex string)</label>
+                            <input type="text" id="regex-pattern" placeholder="e.g. (The Movie|Movie)" data-i18n-placeholder="pattern_ph" required>
                         </div>
                         <div class="form-group">
-                            <label>Replacement</label>
-                            <input type="text" id="regex-replacement" placeholder="Replacement string (can be empty)">
+                            <label data-i18n="lbl_replacement">Replacement</label>
+                            <input type="text" id="regex-replacement" placeholder="Replacement string (can be empty)" data-i18n-placeholder="replacement_ph">
                         </div>
                         <div class="form-row">
                         <div class="form-group">
-                            <label for="regex-desc">Description (Optional)</label>
-                            <input type="text" id="regex-desc" placeholder="What does this do?">
+                            <label for="regex-desc" data-i18n="lbl_description">Description (Optional)</label>
+                            <input type="text" id="regex-desc" placeholder="What does this do?" data-i18n-placeholder="desc_ph">
                         </div>
                         <div class="form-group" style="flex: 0 0 150px;">
-                            <label for="regex-target">Target App</label>
+                            <label for="regex-target" data-i18n="lbl_target_app">Target App</label>
                             <select id="regex-target" class="search-input" style="width: 100%;">
-                                <option value="both">Both</option>
-                                <option value="sonarr">Sonarr Only</option>
-                                <option value="radarr">Radarr Only</option>
+                                <option value="both" data-i18n="target_both">Both</option>
+                                <option value="sonarr" data-i18n="target_sonarr">Sonarr Only</option>
+                                <option value="radarr" data-i18n="target_radarr">Radarr Only</option>
                             </select>
                         </div>
                     </div>
                         <div class="form-group checkbox">
                             <input type="checkbox" id="regex-active" checked>
-                            <label for="regex-active">Active</label>
+                            <label for="regex-active" data-i18n="lbl_active">Active</label>
                         </div>
                         <div class="form-actions">
-                            <button type="submit" class="btn">Save</button>
-                            <button type="button" class="btn btn-outline" id="cancel-regex-btn">Cancel</button>
+                            <button type="submit" class="btn" data-i18n="btn_save">Save</button>
+                            <button type="button" class="btn btn-outline" id="cancel-regex-btn" data-i18n="btn_cancel">Cancel</button>
                         </div>
                     </form>
                 </div>
@@ -304,12 +312,12 @@
                     <table id="regex-table">
                         <thead>
                             <tr>
-                                <th>Pattern</th>
-                                <th>Replacement</th>
-                                <th>Target</th>
-                                <th>Description</th>
-                                <th>Active</th>
-                                <th>Actions</th>
+                                <th data-i18n="col_pattern">Pattern</th>
+                                <th data-i18n="col_replacement">Replacement</th>
+                                <th data-i18n="col_target">Target</th>
+                                <th data-i18n="col_description">Description</th>
+                                <th data-i18n="col_active">Active</th>
+                                <th data-i18n="col_actions">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -322,42 +330,42 @@
             <!-- Regex Output Tab -->
             <section id="tab-outputregex" class="tab-content hidden">
                 <header>
-                    <h2>Regex Output Rules (Prowlarr Results)</h2>
-                    <button id="add-outputregex-btn" class="btn btn-sm">Add Rule</button>
+                    <h2 data-i18n="outputregex_title">Regex Output Rules (Prowlarr Results)</h2>
+                    <button id="add-outputregex-btn" class="btn btn-sm" data-i18n="btn_add_rule">Add Rule</button>
                 </header>
 
                 <div id="add-outputregex-form" class="glass-card hidden form-card">
-                    <h3>Add Output Regex Rule</h3>
+                    <h3 data-i18n="form_outputregex_title">Add Output Regex Rule</h3>
                     <form id="form-outputregex">
                         <div class="form-group">
-                            <label>Pattern (Regex string)</label>
-                            <input type="text" id="outputregex-pattern" placeholder="e.g. FRENCH" required>
+                            <label data-i18n="lbl_pattern">Pattern (Regex string)</label>
+                            <input type="text" id="outputregex-pattern" placeholder="e.g. FRENCH" data-i18n-placeholder="output_pattern_ph" required>
                         </div>
                         <div class="form-group">
-                            <label>Replacement</label>
-                            <input type="text" id="outputregex-replacement" placeholder="e.g. MULTI">
+                            <label data-i18n="lbl_replacement">Replacement</label>
+                            <input type="text" id="outputregex-replacement" placeholder="e.g. MULTI" data-i18n-placeholder="output_replacement_ph">
                         </div>
                         <div class="form-row">
                         <div class="form-group">
-                            <label for="outputregex-desc">Description (Optional)</label>
-                            <input type="text" id="outputregex-desc" placeholder="What does this do?">
+                            <label for="outputregex-desc" data-i18n="lbl_description">Description (Optional)</label>
+                            <input type="text" id="outputregex-desc" placeholder="What does this do?" data-i18n-placeholder="desc_ph">
                         </div>
                         <div class="form-group" style="flex: 0 0 150px;">
-                            <label for="outputregex-target">Target App</label>
+                            <label for="outputregex-target" data-i18n="lbl_target_app">Target App</label>
                             <select id="outputregex-target" class="search-input" style="width: 100%;">
-                                <option value="both">Both</option>
-                                <option value="sonarr">Sonarr Only</option>
-                                <option value="radarr">Radarr Only</option>
+                                <option value="both" data-i18n="target_both">Both</option>
+                                <option value="sonarr" data-i18n="target_sonarr">Sonarr Only</option>
+                                <option value="radarr" data-i18n="target_radarr">Radarr Only</option>
                             </select>
                         </div>
                     </div>
                         <div class="form-group checkbox">
                             <input type="checkbox" id="outputregex-active" checked>
-                            <label for="outputregex-active">Active</label>
+                            <label for="outputregex-active" data-i18n="lbl_active">Active</label>
                         </div>
                         <div class="form-actions">
-                            <button type="submit" class="btn">Save</button>
-                            <button type="button" class="btn btn-outline" id="cancel-outputregex-btn">Cancel</button>
+                            <button type="submit" class="btn" data-i18n="btn_save">Save</button>
+                            <button type="button" class="btn btn-outline" id="cancel-outputregex-btn" data-i18n="btn_cancel">Cancel</button>
                         </div>
                     </form>
                 </div>
@@ -366,12 +374,12 @@
                     <table id="outputregex-table">
                         <thead>
                             <tr>
-                                <th>Pattern</th>
-                                <th>Replacement</th>
-                                <th>Target</th>
-                                <th>Description</th>
-                                <th>Active</th>
-                                <th>Actions</th>
+                                <th data-i18n="col_pattern">Pattern</th>
+                                <th data-i18n="col_replacement">Replacement</th>
+                                <th data-i18n="col_target">Target</th>
+                                <th data-i18n="col_description">Description</th>
+                                <th data-i18n="col_active">Active</th>
+                                <th data-i18n="col_actions">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -384,107 +392,122 @@
             <!-- Config Tab -->
             <section id="tab-config" class="tab-content hidden">
                 <header>
-                    <h2>System Configuration</h2>
+                    <h2 data-i18n="config_title">System Configuration</h2>
                 </header>
 
                 <div class="glass-card form-card">
                     <form id="form-config">
-                        <h3>Prowlarr Settings</h3>
+                        <h3 data-i18n="prowlarr_settings_title">Prowlarr Settings</h3>
                         <div class="form-group">
-                            <label>Prowlarr URL</label>
+                            <label data-i18n="lbl_prowlarr_url">Prowlarr URL</label>
                             <input type="text" id="conf-prowlarr-url" required>
                         </div>
                         <div class="form-group">
-                            <label>Prowlarr API Key</label>
+                            <label data-i18n="lbl_prowlarr_key">Prowlarr API Key</label>
                             <input type="text" id="conf-prowlarr-key">
                         </div>
                         <div style="display: flex; align-items: center; margin-bottom: 1.5rem;">
-                            <button type="button" id="test-prowlarr-btn" class="btn btn-sm btn-outline">Test Connection</button>
+                            <button type="button" id="test-prowlarr-btn" class="btn btn-sm btn-outline" data-i18n="btn_test_conn">Test Connection</button>
                             <span id="test-prowlarr-status" style="margin-left: 15px; font-weight: 500; font-size: 0.9rem;"></span>
                         </div>
                         
-                        <h3 style="margin-top: 1.5rem;">API Integrations</h3>
-                        <p style="color: #f59e0b; font-size: 0.9rem; margin-bottom: 1rem; border-left: 3px solid #f59e0b; padding-left: 10px;">
-                            <strong>Attention :</strong> TMDB et au moins une API Anime (AniList ou MyAnimeList) sont obligatoires pour garantir le bon fonctionnement d'Animarr. Sans eux, le proxy ne trouvera aucune correspondance pour vos médias.
+                        <h3 style="margin-top: 1.5rem;" data-i18n="offline_rss_title">Offline Database &amp; RSS Sync</h3>
+                        <div class="form-group checkbox">
+                            <input type="checkbox" id="conf-enable-offline-db">
+                            <label for="conf-enable-offline-db" data-i18n="lbl_enable_offline_db">Enable Offline Anime DB (Fribb + Manami, no API key needed)</label>
+                        </div>
+                        <div class="form-group checkbox">
+                            <input type="checkbox" id="conf-enable-rss-enrichment">
+                            <label for="conf-enable-rss-enrichment" data-i18n="lbl_enable_rss_enrichment">Enable RSS Sync Enrichment (Inject missing TVDB/TMDB/IMDB IDs &amp; Output Rules)</label>
+                        </div>
+                        <div style="display: flex; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 10px;">
+                            <button type="button" id="sync-offline-db-btn" class="btn btn-sm btn-outline" data-i18n="btn_sync_offline_db">Sync Offline DB Now</button>
+                            <span id="offline-db-status" style="font-size: 0.9rem; color: #94a3b8;"></span>
+                        </div>
+
+                        <h3 style="margin-top: 1.5rem;" data-i18n="api_integrations_title">API Integrations</h3>
+                        <p style="color: #f59e0b; font-size: 0.9rem; margin-bottom: 1rem; border-left: 3px solid #f59e0b; padding-left: 10px;" data-i18n="api_warning">
+                            <strong>Warning:</strong> TMDB and at least one Anime API (AniList or MyAnimeList) are required for Animarr to function correctly. Without them, the proxy will not find matches for your media.
                         </p>
                         <div class="form-group checkbox">
                             <input type="checkbox" id="conf-enable-anilist">
-                            <label for="conf-enable-anilist">Enable AniList (Anime)</label>
+                            <label for="conf-enable-anilist" data-i18n="lbl_enable_anilist">Enable AniList (Anime)</label>
                         </div>
                         <div class="form-group checkbox">
                             <input type="checkbox" id="conf-enable-mal">
-                            <label for="conf-enable-mal">Enable MyAnimeList / Jikan (Anime)</label>
+                            <label for="conf-enable-mal" data-i18n="lbl_enable_mal">Enable MyAnimeList / Jikan (Anime)</label>
                         </div>
                         <div class="form-group checkbox">
                             <input type="checkbox" id="conf-enable-tmdb">
-                            <label for="conf-enable-tmdb">Enable TMDB (TV Shows/Movies)</label>
+                            <label for="conf-enable-tmdb" data-i18n="lbl_enable_tmdb">Enable TMDB (TV Shows/Movies)</label>
                         </div>
                         <div class="form-group">
-                            <label>TMDB API Key</label>
+                            <label data-i18n="lbl_tmdb_key">TMDB API Key</label>
                             <input type="text" id="conf-tmdb-key">
                         </div>
                         <div class="form-group checkbox">
                             <input type="checkbox" id="conf-enable-imdb">
-                            <label for="conf-enable-imdb">Enable IMDB/OMDB (Movies/TV)</label>
+                            <label for="conf-enable-imdb" data-i18n="lbl_enable_imdb">Enable IMDB/OMDB (Movies/TV)</label>
                         </div>
                         <div class="form-group">
-                            <label>OMDB API Key</label>
+                            <label data-i18n="lbl_imdb_key">OMDB API Key</label>
                             <input type="text" id="conf-imdb-key">
                         </div>
 
                         <div class="form-actions">
-                            <button type="submit" class="btn">Save Configuration</button>
+                            <button type="submit" class="btn" data-i18n="btn_save_config">Save Configuration</button>
                         </div>
                     </form>
                 </div>
                 <div class="glass-card form-card" style="margin-top: 2rem; border: 1px solid rgba(239, 68, 68, 0.2);">
-                    <h3 style="color: #ef4444;">Maintenance</h3>
-                    <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 1rem;">
+                    <h3 style="color: #ef4444;" data-i18n="maintenance_title">Maintenance</h3>
+                    <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 1rem;" data-i18n="maintenance_desc">
                         Clear the local search cache. This will force the system to fetch fresh data from APIs on the next request.
-                    <button id="clear-cache-btn" class="btn" style="background: #ef4444;">Clear Search Cache</button>
-                    <button id="clear-logs-btn" class="btn" style="background: #f59e0b; margin-left: 10px;">Clear DB Logs</button>
+                    </p>
+                    <button id="clear-cache-btn" class="btn" style="background: #ef4444;" data-i18n="btn_clear_cache">Clear Search Cache</button>
+                    <button id="clear-logs-btn" class="btn" style="background: #f59e0b; margin-left: 10px;" data-i18n="btn_clear_logs">Clear DB Logs</button>
                 </div>
             </section>
 
             <!-- Guide Tab -->
             <section id="tab-guide" class="tab-content hidden">
                 <header>
-                    <h2>Guide de Configuration (A à Z)</h2>
+                    <h2 data-i18n="guide_title">Setup Guide (Step-by-Step)</h2>
                 </header>
                 <div class="glass-card" style="line-height: 1.6;">
-                    <h3>1. Configuration de Prowlarr ⚙️</h3>
-                    <p>Pour éviter que Prowlarr n'écrase vos modifications personnalisées lors de la synchronisation de ses indexeurs vers Radarr/Sonarr, vous devez modifier son niveau de synchronisation :</p>
+                    <h3 data-i18n="guide_step1_title">1. Prowlarr Configuration ⚙️</h3>
+                    <p data-i18n="guide_step1_desc">To prevent Prowlarr from overwriting your custom changes when syncing indexers to Radarr/Sonarr, you must change its sync level:</p>
                     <ul style="padding-left: 1.5rem; margin-bottom: 1.5rem; color: #94a3b8;">
-                        <li>Ouvrez l'interface de Prowlarr.</li>
-                        <li>Allez dans <strong>Paramètres > Applications</strong>.</li>
-                        <li>Cliquez sur votre application Radarr (ou Sonarr).</li>
-                        <li>Changez le <strong>Niveau de synchronisation</strong> en <code>Ajouter et supprimer uniquement</code> (Add and Remove Only).</li>
-                        <li>Sauvegardez. Prowlarr ajoutera les nouveaux indexeurs mais laissera vos modifications intactes !</li>
+                        <li data-i18n="guide_step1_item1">Open the Prowlarr interface.</li>
+                        <li data-i18n="guide_step1_item2">Go to <strong>Settings > Applications</strong>.</li>
+                        <li data-i18n="guide_step1_item3">Click on your Radarr (or Sonarr) application.</li>
+                        <li data-i18n="guide_step1_item4">Change the <strong>Sync Level</strong> to <code>Add and Remove Only</code>.</li>
+                        <li data-i18n="guide_step1_item5">Save. Prowlarr will add new indexers but leave your modifications intact!</li>
                     </ul>
 
-                    <h3>2. Trouver les URLs dans Radarr/Sonarr 🔍</h3>
-                    <p>Prowlarr a créé des indexeurs dans votre Radarr (ex: NekoBT, NorTorrent). Vous allez devoir modifier leur URL pour les faire passer par ce proxy (Animarr).</p>
+                    <h3 data-i18n="guide_step2_title">2. Find URLs in Radarr/Sonarr 🔍</h3>
+                    <p data-i18n="guide_step2_desc">Prowlarr has created indexers in your Radarr (e.g., NekoBT, NorTorrent). You need to change their URL to pass through this proxy (Animarr).</p>
                     <ul style="padding-left: 1.5rem; margin-bottom: 1.5rem; color: #94a3b8;">
-                        <li>Allez dans Radarr, puis <strong>Paramètres > Indexeurs</strong>.</li>
-                        <li>Ouvrez un indexeur créé par Prowlarr (ex: <i>nekoBT (Prowlarr)</i>).</li>
-                        <li>Regardez l'URL actuelle. Elle devrait ressembler à <code>http://127.0.0.1:26234/prowlarr/1</code> ou <code>/2</code>, etc.</li>
-                        <li>Prenez note du numéro final de l'URL (ex: le <code>/1</code>).</li>
+                        <li data-i18n="guide_step2_item1">Go to Radarr, then <strong>Settings > Indexers</strong>.</li>
+                        <li data-i18n="guide_step2_item2">Open an indexer created by Prowlarr (e.g., <i>nekoBT (Prowlarr)</i>).</li>
+                        <li data-i18n="guide_step2_item3">Look at the current URL. It should look like <code>http://127.0.0.1:26234/prowlarr/1</code> or <code>/2</code>, etc.</li>
+                        <li data-i18n="guide_step2_item4">Note the final number of the URL (e.g., the <code>/1</code>).</li>
                     </ul>
 
-                    <h3>3. Configurer Animarr dans Radarr/Sonarr 🚀</h3>
-                    <p>C'est ici que la magie opère. Vous allez remplacer l'URL de Prowlarr par celle d'Animarr :</p>
+                    <h3 data-i18n="guide_step3_title">3. Configure Animarr in Radarr/Sonarr 🚀</h3>
+                    <p data-i18n="guide_step3_desc">This is where the magic happens. You will replace the Prowlarr URL with the Animarr URL:</p>
                     <ul style="padding-left: 1.5rem; margin-bottom: 1.5rem; color: #94a3b8;">
-                        <li>L'URL de base d'Animarr correspond à l'adresse (ou tunnel) sur laquelle vous vous trouvez actuellement (ex: <code>http://localhost:5000</code> ou votre tunnel public).</li>
-                        <li>Dans Radarr, <strong>remplacez l'URL</strong> de votre indexeur par l'URL d'Animarr en y ajoutant le numéro de l'indexeur.</li>
-                        <li><em>Exemple :</em> Si l'ancienne URL était <code>http://127.0.0.1:26234/prowlarr/1</code>, et qu'Animarr est sur <code>http://127.0.0.1:5000</code>, la nouvelle URL devient <code>http://127.0.0.1:5000/1</code>.</li>
-                        <li><strong>Ne touchez pas à la clé API</strong> dans Radarr. Gardez celle qui y est déjà.</li>
-                        <li>Cliquez sur <strong>Tester</strong>. Vous devriez obtenir une coche verte !</li>
-                        <li>Cliquez sur <strong>Sauvegarder</strong>. Répétez l'opération pour vos autres indexeurs en changeant juste le numéro (<code>/2</code>, <code>/3</code>, etc.).</li>
+                        <li data-i18n="guide_step3_item1">The base URL of Animarr matches the address (or tunnel) you are currently on (e.g., <code>http://localhost:5000</code> or your public tunnel).</li>
+                        <li data-i18n="guide_step3_item2">In Radarr, <strong>replace the URL</strong> of your indexer with the Animarr URL, adding the indexer number.</li>
+                        <li data-i18n="guide_step3_item3"><em>Example:</em> If the old URL was <code>http://127.0.0.1:26234/prowlarr/1</code>, and Animarr is on <code>http://127.0.0.1:5000</code>, the new URL becomes <code>http://127.0.0.1:5000/1</code>.</li>
+                        <li data-i18n="guide_step3_item4"><strong>Do not touch the API key</strong> in Radarr. Keep the one already there.</li>
+                        <li data-i18n="guide_step3_item5">Click <strong>Test</strong>. You should get a green checkmark!</li>
+                        <li data-i18n="guide_step3_item6">Click <strong>Save</strong>. Repeat the operation for your other indexers by just changing the number (<code>/2</code>, <code>/3</code>, etc.).</li>
                     </ul>
 
                     <div style="background: rgba(59, 130, 246, 0.1); padding: 1rem; border-left: 4px solid #3b82f6; border-radius: 4px; margin-top: 1rem;">
-                        <h4 style="margin: 0 0 0.5rem 0; color: #60a5fa;">💡 Comment ça marche en coulisses ?</h4>
-                        <p style="margin: 0; font-size: 0.9rem; color: #94a3b8;">Quand Radarr lance une recherche, il interroge Animarr avec l'URL <code>/1/api</code>. Animarr capte la requête, corrige les titres via les APIs externes, puis transfère silencieusement la recherche corrigée à Prowlarr en appelant <code>[URL_PROWLARR_CONFIGUREE_DANS_ANIMARR]/1/api</code>. Les résultats sont ensuite nettoyés et renvoyés à Radarr !</p>
+                        <h4 style="margin: 0 0 0.5rem 0; color: #60a5fa;" data-i18n="guide_how_title">💡 How does it work behind the scenes?</h4>
+                        <p style="margin: 0; font-size: 0.9rem; color: #94a3b8;" data-i18n="guide_how_desc">When Radarr starts a search, it queries Animarr with the URL <code>/1/api</code>. Animarr captures the request, fixes the titles via external APIs, then silently transfers the corrected search to Prowlarr by calling <code>[PROWLARR_URL_CONFIGURED_IN_ANIMARR]/1/api</code>. The results are then cleaned and sent back to Radarr!</p>
                     </div>
                 </div>
             </section>
@@ -494,11 +517,11 @@
     <!-- Custom Confirm Modal -->
     <div id="confirm-modal" class="modal-overlay hidden">
         <div class="glass-card modal-card">
-            <h3 id="confirm-title">Confirm Action</h3>
-            <p id="confirm-msg" style="margin: 1rem 0; color: #94a3b8;">Are you sure you want to proceed?</p>
+            <h3 id="confirm-title" data-i18n="confirm_title">Confirm Action</h3>
+            <p id="confirm-msg" style="margin: 1rem 0; color: #94a3b8;" data-i18n="confirm_msg">Are you sure you want to proceed?</p>
             <div class="form-actions" style="justify-content: flex-end;">
-                <button id="confirm-no" class="btn btn-outline">Cancel</button>
-                <button id="confirm-yes" class="btn btn-danger">Confirm</button>
+                <button id="confirm-no" class="btn btn-outline" data-i18n="btn_cancel">Cancel</button>
+                <button id="confirm-yes" class="btn btn-danger" data-i18n="btn_confirm">Confirm</button>
             </div>
         </div>
     </div>
