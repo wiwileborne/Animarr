@@ -74,6 +74,10 @@ document.addEventListener('DOMContentLoaded', () => {
             imdb_id_ph: "IMDB ID (e.g. tt5323662)",
             tvdb_id_ph: "TVDB ID (e.g. 305074)",
             btn_lookup: "Lookup by ID",
+            test_rss_label: "RSS Sync Tester",
+            test_rss_desc: "Paste a full torrent release name to see the extracted anime title, injected IDs (TVDB/TMDB/IMDB), and output title.",
+            test_rss_ph: "e.g. [SubsPlease] Sousou no Frieren - 01 (1080p) [VOSTFR].mkv",
+            btn_test_rss: "Test RSS",
             col_found_title: "Found Title",
             col_sources: "Source(s)",
             col_action: "Action",
@@ -245,6 +249,10 @@ document.addEventListener('DOMContentLoaded', () => {
             imdb_id_ph: "ID IMDB (ex: tt5323662)",
             tvdb_id_ph: "ID TVDB (ex: 305074)",
             btn_lookup: "Chercher par ID",
+            test_rss_label: "Testeur RSS Sync",
+            test_rss_desc: "Collez un nom de torrent complet pour voir le titre extrait, les IDs injectés (TVDB/TMDB/IMDB) et le titre de sortie.",
+            test_rss_ph: "ex: [SubsPlease] Sousou no Frieren - 01 (1080p) [VOSTFR].mkv",
+            btn_test_rss: "Tester RSS",
             col_found_title: "Titre Trouvé",
             col_sources: "Source(s)",
             col_action: "Action",
@@ -816,6 +824,7 @@ document.getElementById('run-api-search').addEventListener('click', async () => 
     const target = document.getElementById('search-api-target').value;
     if (!query) return;
 
+    const btn = document.getElementById('run-api-search');
     btn.disabled = true;
     btn.textContent = translations[currentLang]['msg_searching'];
 
@@ -860,11 +869,12 @@ document.getElementById('run-api-search').addEventListener('click', async () => 
                     document.getElementById('dict-original').value = query;
 
                     document.getElementById('dict-alternates').value = JSON.stringify(allTitles);
-                    document.getElementById('dict-tmdb-id').value = item.ids.tmdbId || '';
-                    document.getElementById('dict-mal-id').value = item.ids.malId || '';
-                    document.getElementById('dict-anilist-id').value = item.ids.anilistId || '';
-                    document.getElementById('dict-imdb-id').value = item.ids.imdbId || '';
-                    document.getElementById('dict-tvdb-id').value = item.ids.tvdbId || '';
+                    const ids = item.ids || {};
+                    document.getElementById('dict-tmdb-id').value = ids.tmdbId || '';
+                    document.getElementById('dict-mal-id').value = ids.malId || '';
+                    document.getElementById('dict-anilist-id').value = ids.anilistId || '';
+                    document.getElementById('dict-imdb-id').value = ids.imdbId || '';
+                    document.getElementById('dict-tvdb-id').value = ids.tvdbId || '';
                     document.getElementById('dict-is-anime').checked = !!item.is_anime;
                 });
                 tbody.appendChild(tr);
@@ -933,11 +943,12 @@ document.getElementById('run-id-search').addEventListener('click', async () => {
                     document.getElementById('add-dict-btn').click();
                     document.getElementById('dict-original').value = item.title;
                     document.getElementById('dict-alternates').value = JSON.stringify(allTitles);
-                    document.getElementById('dict-tmdb-id').value = item.ids.tmdbId || '';
-                    document.getElementById('dict-mal-id').value = item.ids.malId || '';
-                    document.getElementById('dict-anilist-id').value = item.ids.anilistId || '';
-                    document.getElementById('dict-imdb-id').value = item.ids.imdbId || '';
-                    document.getElementById('dict-tvdb-id').value = item.ids.tvdbId || '';
+                    const ids = item.ids || {};
+                    document.getElementById('dict-tmdb-id').value = ids.tmdbId || '';
+                    document.getElementById('dict-mal-id').value = ids.malId || '';
+                    document.getElementById('dict-anilist-id').value = ids.anilistId || '';
+                    document.getElementById('dict-imdb-id').value = ids.imdbId || '';
+                    document.getElementById('dict-tvdb-id').value = ids.tvdbId || '';
                     document.getElementById('dict-is-anime').checked = !!item.is_anime;
                 });
                 tbody.appendChild(tr);
@@ -952,6 +963,45 @@ document.getElementById('run-id-search').addEventListener('click', async () => {
     } finally {
         btn.disabled = false;
         btn.textContent = translations[currentLang]['btn_lookup_id'];
+    }
+});
+
+// RSS Sync Tester Logic
+document.getElementById('run-rss-test').addEventListener('click', async () => {
+    const title = document.getElementById('rss-test-title').value.trim();
+    const target = document.getElementById('rss-test-target').value;
+    if (!title) return;
+
+    const btn = document.getElementById('run-rss-test');
+    const resultBox = document.getElementById('rss-test-result');
+    btn.disabled = true;
+
+    try {
+        const res = await fetch(`${API_BASE}/test-rss-parse`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title, target })
+        });
+        const data = await res.json();
+        const ids = data.match?.ids || null;
+        const idBadges = ids
+            ? [
+                ids.tvdbId ? `TVDB: ${ids.tvdbId}` : null,
+                ids.tmdbId ? `TMDB: ${ids.tmdbId}` : null,
+                ids.imdbId ? `IMDB: ${ids.imdbId}` : null
+              ].filter(Boolean).join(' | ') || 'No external IDs'
+            : (currentLang === 'fr' ? 'Aucune correspondance sans ambiguïté' : 'No unambiguous match');
+
+        resultBox.innerHTML = `
+            <div><strong>${currentLang === 'fr' ? 'Titre extrait' : 'Extracted Title'}:</strong> <code>${data.cleanTitle || '-'}</code></div>
+            <div><strong>${currentLang === 'fr' ? 'IDs injectés' : 'Injected IDs'}:</strong> <span style="color: ${ids ? '#4ade80' : '#f59e0b'};">${idBadges}</span></div>
+            <div><strong>${currentLang === 'fr' ? 'Titre de sortie (Output Rules)' : 'Output Title'}:</strong> <code>${data.output || '-'}</code></div>
+        `;
+        resultBox.classList.remove('hidden');
+    } catch (e) {
+        alert('RSS test failed');
+    } finally {
+        btn.disabled = false;
     }
 });
 

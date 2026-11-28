@@ -119,6 +119,23 @@
                     </div>
                 </div>
 
+                <div class="glass-card tester-card" style="margin-top: 1rem;">
+                    <h3 data-i18n="test_rss_label">RSS Sync Tester</h3>
+                    <p style="color: #94a3b8; margin-bottom: 1rem; font-size: 0.9rem;" data-i18n="test_rss_desc">
+                        Paste a full torrent release name to see the extracted anime title, injected IDs (TVDB/TMDB/IMDB), and output title.
+                    </p>
+                    <div class="tester-input">
+                        <input type="text" id="rss-test-title" placeholder="e.g. [SubsPlease] Sousou no Frieren - 01 (1080p) [VOSTFR].mkv" data-i18n-placeholder="test_rss_ph" class="search-input" style="flex: 1;">
+                        <select id="rss-test-target" class="search-input" style="max-width: 150px; margin: 0 10px;">
+                            <option value="both" data-i18n="target_both">Both (Default)</option>
+                            <option value="sonarr" data-i18n="target_sonarr">Sonarr Rules</option>
+                            <option value="radarr" data-i18n="target_radarr">Radarr Rules</option>
+                        </select>
+                        <button id="run-rss-test" class="btn" data-i18n="btn_test_rss">Test RSS</button>
+                    </div>
+                    <div id="rss-test-result" class="test-result-box hidden"></div>
+                </div>
+
                 <div id="api-search-results" class="hidden" style="margin-top: 1.5rem;">
                     <div class="glass-card table-container">
                         <table id="api-results-table">
