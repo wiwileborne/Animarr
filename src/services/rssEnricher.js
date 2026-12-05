@@ -4,6 +4,7 @@ const config = require('../config');
 const cleaner = require('./cleaner');
 const releaseParser = require('./releaseParser');
 const offlineDb = require('./offlineDb');
+const vostfrDetector = require('./vostfrDetector');
 
 /**
  * Lookup IDs in the user's local Dictionary table (exact case-insensitive match).
@@ -62,6 +63,11 @@ async function enrichRssXml(xmlString, requesterType = 'both') {
 
     let enrichedCount = 0;
     let regexModifiedCount = 0;
+    let vostfrTaggedCount = 0;
+
+    if (requesterType === 'sonarr') {
+        vostfrTaggedCount = await vostfrDetector.enrichItemsWithVostfr(items);
+    }
 
     for (const item of items) {
         const originalTitle = item?.title?.[0];
@@ -116,7 +122,7 @@ async function enrichRssXml(xmlString, requesterType = 'both') {
         }
     }
 
-    if (enrichedCount === 0 && regexModifiedCount === 0) {
+    if (enrichedCount === 0 && regexModifiedCount === 0 && vostfrTaggedCount === 0) {
         return { xml: xmlString, totalItems: items.length, enrichedCount: 0, regexModifiedCount: 0 };
     }
 

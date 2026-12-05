@@ -5,6 +5,7 @@ const db = require('../database/db');
 const config = require('../config');
 const cleaner = require('../services/cleaner');
 const rssEnricher = require('../services/rssEnricher');
+const vostfrDetector = require('../services/vostfrDetector');
 const { getAlternateTitles, getTitleById, getTitlesFromIds } = require('../services/apiFetcher');
 
 const router = express.Router();
@@ -17,7 +18,7 @@ function logRequest(original, cleaned, resolved, action, code) {
 
         // Limit to 2000 entries and max 7 days old
         db.prepare('DELETE FROM Logs WHERE id NOT IN (SELECT id FROM Logs ORDER BY id DESC LIMIT 2000)').run();
-        db.prepare('DELETE FROM Logs WHERE timestamp < datetime("now", "-7 days")').run();
+        db.prepare("DELETE FROM Logs WHERE timestamp < datetime('now', '-7 days')").run();
     } catch (e) {
         console.error('Failed to log request:', e);
     }
@@ -299,9 +300,21 @@ router.get('/', async (req, res) => {
         }
 
         if (validXmls.length === 1 && !db.prepare('SELECT 1 FROM OutputRegexRules WHERE is_active = 1').get()) {
+            let finalXml = validXmls[0];
+            if (requesterType === 'sonarr' && typeof finalXml === 'string' && (finalXml.includes('nyaa.si') || finalXml.includes('animetosho.net'))) {
+                try {
+                    const parser = new xml2js.Parser();
+                    const parsed = await parser.parseStringPromise(finalXml);
+                    const items = parsed?.rss?.channel?.[0]?.item || [];
+                    const tagged = await vostfrDetector.enrichItemsWithVostfr(items);
+                    if (tagged > 0) {
+                        finalXml = new xml2js.Builder().buildObject(parsed);
+                    }
+                } catch (e) {}
+            }
             logRequest(originalQuery, cleanedQuery, resolvedTitles, actionTaken, 200);
             res.set('Content-Type', 'text/xml');
-            return res.send(validXmls[0]);
+            return res.send(finalXml);
         }
 
         // Merge & Apply Output Rules
@@ -335,6 +348,9 @@ router.get('/', async (req, res) => {
                 if (item.title && item.title[0]) {
                     item.title[0] = cleaner.applyOutputRules(item.title[0], requesterType);
                 }
+            }
+            if (requesterType === 'sonarr') {
+                await vostfrDetector.enrichItemsWithVostfr(uniqueItems);
             }
             baseObj.rss.channel[0].item = uniqueItems;
         }
