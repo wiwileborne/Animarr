@@ -542,6 +542,16 @@ async function loadStats() {
     } catch (e) { }
 }
 
+function formatUtcTimestamp(ts) {
+    if (!ts) return '-';
+    const s = String(ts).trim();
+    const iso = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/.test(s)
+        ? s.replace(' ', 'T') + (s.endsWith('Z') ? '' : 'Z')
+        : s;
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? s : d.toLocaleString();
+}
+
 async function loadLogs() {
     try {
         const res = await fetch(`${API_BASE}/logs?page=${logsPage}`);
@@ -571,7 +581,7 @@ async function loadLogs() {
             } catch (e) { }
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                    <td>${new Date(log.timestamp).toLocaleString()}</td>
+                    <td>${formatUtcTimestamp(log.timestamp)}</td>
                     <td>${log.original_query || '-'}</td>
                     <td>${log.cleaned_query || '-'}</td>
                     <td>${resolvedStr}</td>
@@ -698,7 +708,7 @@ function renderOfflineDbStatus(status) {
         el.textContent = `❌ Error: ${status.lastError}`;
         el.style.color = '#ef4444';
     } else if (status.animeCount > 0) {
-        const syncDate = status.lastSync ? new Date(status.lastSync).toLocaleString() : '-';
+        const syncDate = status.lastSync ? formatUtcTimestamp(status.lastSync) : '-';
         el.textContent = `✅ ${Number(status.animeCount).toLocaleString()} anime (${Number(status.titleCount).toLocaleString()} titles) • Last sync: ${syncDate}`;
         el.style.color = '#4ade80';
     } else {
