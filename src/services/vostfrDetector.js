@@ -6,10 +6,21 @@ const NYAA_URL_RE = /https?:\/\/nyaa\.si\/view\/\d+/i;
 const ANIMETOSHO_URL_RE = /https?:\/\/animetosho\.net\/view\/[A-Za-z0-9._-]+/i;
 
 const CACHE_TTL_DAYS = 30;
-const FETCH_TIMEOUT_MS = 6000;
+const FETCH_TIMEOUT_MS = 3500;
+
+const SKIP_NON_FR_RE = /^\s*\[(SubsPlease|ASW|ANi|LoliHouse|EMBER|Judas|SubsPlus|NanDesuKa|FrixySubs)\]/i;
+const SKIP_NON_FR_TAG_RE = /\b(SUB[- ]?ITA|SUB[- ]?ESP|CHT|CHS|简繁|BIG5|RAW)\b/i;
+const CANDIDATE_MULTI_RE = /\b(multi[- ]?sub|multiple\s+subtitle|multi|erai[- ]?raws|toonshub|varyg|dkb|anime\s*time|web[- ]?dl|webrip|bdrip|bluray)\b/i;
 
 function alreadyHasVostfrTag(title) {
     return typeof title === 'string' && VOSTFR_TAG_RE.test(title);
+}
+
+function shouldCheckTitleForFrench(title) {
+    if (typeof title !== 'string' || !title.trim()) return false;
+    if (alreadyHasVostfrTag(title)) return false;
+    if (SKIP_NON_FR_RE.test(title) || SKIP_NON_FR_TAG_RE.test(title)) return false;
+    return CANDIDATE_MULTI_RE.test(title);
 }
 
 function unescapeHtml(str) {
@@ -218,31 +229,44 @@ async function checkUrlForFrenchSubs(url, { useCache = true } = {}) {
     }
 }
 
-async function enrichItemsWithVostfr(items, { maxChecks = 12, concurrency = 4 } = {}) {
+async function enrichItemsWithVostfr(items, { maxChecks = 6, concurrency = 2, budgetMs = 4500 } = {}) {
     if (!Array.isArray(items) || items.length === 0) return 0;
 
-    const tasks = [];
+    const uncachedTasks = [];
+    let taggedCount = 0;
+
     for (const item of items) {
         const title = item?.title?.[0];
-        if (typeof title !== 'string' || !title.trim()) continue;
-        if (alreadyHasVostfrTag(title)) continue;
+        if (!shouldCheckTitleForFrench(title)) continue;
 
         const url = extractSourceUrl(item);
         if (!url) continue;
 
-        tasks.push({ item, title, url });
-        if (tasks.length >= maxChecks) break;
+        // Check SQLite cache first for all matching items (0ms, no network)
+        const cached = getCachedVostfr(url);
+        if (cached !== null) {
+            if (cached.hasFrench) {
+                item.title[0] = `${title} [VOSTFR]`;
+                taggedCount++;
+            }
+            continue;
+        }
+
+        if (uncachedTasks.length < maxChecks) {
+            uncachedTasks.push({ item, title, url });
+        }
     }
 
-    if (tasks.length === 0) return 0;
+    if (uncachedTasks.length === 0) return taggedCount;
 
-    let taggedCount = 0;
+    const start = Date.now();
     let idx = 0;
 
     async function worker() {
-        while (idx < tasks.length) {
-            const current = tasks[idx++];
-            const res = await checkUrlForFrenchSubs(current.url);
+        while (idx < uncachedTasks.length) {
+            if (Date.now() - start >= budgetMs) break;
+            const current = uncachedTasks[idx++];
+            const res = await checkUrlForFrenchSubs(current.url, { useCache: true });
             if (res.hasFrench) {
                 current.item.title[0] = `${current.title} [VOSTFR]`;
                 taggedCount++;
@@ -250,7 +274,7 @@ async function enrichItemsWithVostfr(items, { maxChecks = 12, concurrency = 4 } 
         }
     }
 
-    const workers = Array.from({ length: Math.min(concurrency, tasks.length) }, () => worker());
+    const workers = Array.from({ length: Math.min(concurrency, uncachedTasks.length) }, () => worker());
     await Promise.all(workers);
 
     return taggedCount;
