@@ -6,7 +6,7 @@ const NYAA_URL_RE = /https?:\/\/nyaa\.si\/view\/\d+/i;
 const ANIMETOSHO_URL_RE = /https?:\/\/animetosho\.net\/view\/[A-Za-z0-9._-]+/i;
 
 const CACHE_TTL_DAYS = 30;
-const FETCH_TIMEOUT_MS = 3500;
+const FETCH_TIMEOUT_MS = 2000;
 
 const SKIP_NON_FR_RE = /^\s*\[(SubsPlease|ASW|ANi|LoliHouse|EMBER|Judas|SubsPlus|NanDesuKa|FrixySubs)\]/i;
 const SKIP_NON_FR_TAG_RE = /\b(SUB[- ]?ITA|SUB[- ]?ESP|CHT|CHS|简繁|BIG5|RAW)\b/i;
@@ -14,6 +14,18 @@ const CANDIDATE_MULTI_RE = /\b(multi[- ]?sub|multiple\s+subtitle|multi|erai[- ]?
 
 function alreadyHasVostfrTag(title) {
     return typeof title === 'string' && VOSTFR_TAG_RE.test(title);
+}
+
+function extractSeeders(item) {
+    const attrs = item?.['torznab:attr'];
+    if (!Array.isArray(attrs)) return null;
+    for (const a of attrs) {
+        if (a?.$?.name === 'seeders' && a.$.value !== undefined) {
+            const n = Number(a.$.value);
+            return Number.isFinite(n) ? n : null;
+        }
+    }
+    return null;
 }
 
 function shouldCheckTitleForFrench(title) {
@@ -229,7 +241,7 @@ async function checkUrlForFrenchSubs(url, { useCache = true } = {}) {
     }
 }
 
-async function enrichItemsWithVostfr(items, { maxChecks = 6, concurrency = 2, budgetMs = 4500 } = {}) {
+async function enrichItemsWithVostfr(items, { maxChecks = 3, concurrency = 3, budgetMs = 2000 } = {}) {
     if (!Array.isArray(items) || items.length === 0) return 0;
 
     const uncachedTasks = [];
@@ -251,6 +263,9 @@ async function enrichItemsWithVostfr(items, { maxChecks = 6, concurrency = 2, bu
             }
             continue;
         }
+
+        const seeders = extractSeeders(item);
+        if (seeders !== null && seeders <= 0) continue;
 
         if (uncachedTasks.length < maxChecks) {
             uncachedTasks.push({ item, title, url });
@@ -282,6 +297,7 @@ async function enrichItemsWithVostfr(items, { maxChecks = 6, concurrency = 2, bu
 
 module.exports = {
     alreadyHasVostfrTag,
+    extractSeeders,
     extractSourceUrl,
     detectFrenchInNyaaHtml,
     detectFrenchInAnimeToshoHtml,

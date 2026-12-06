@@ -1,6 +1,7 @@
 const express = require('express');
 const axios = require('axios');
 const xml2js = require('xml2js');
+const NodeCache = require('node-cache');
 const db = require('../database/db');
 const config = require('../config');
 const cleaner = require('../services/cleaner');
@@ -9,6 +10,40 @@ const vostfrDetector = require('../services/vostfrDetector');
 const { getAlternateTitles, getTitleById, getTitlesFromIds } = require('../services/apiFetcher');
 
 const router = express.Router();
+const upstreamCache = new NodeCache({ stdTTL: 300, checkperiod: 60, useClones: false });
+const inFlightUpstream = new Map();
+
+function normalizeTitleKey(title) {
+    return String(title || '')
+        .toLowerCase()
+        .replace(/[:\-–—]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+async function fetchProwlarrUpstream(searchUrl, params) {
+    const key = `${searchUrl}|${normalizeTitleKey(params.q)}|${params.t || ''}|${params.season || ''}|${params.ep || ''}|${params.cat || ''}|${params.offset || '0'}|${params.limit || ''}`;
+    const cached = upstreamCache.get(key);
+    if (cached !== undefined) return cached;
+
+    if (inFlightUpstream.has(key)) {
+        return inFlightUpstream.get(key);
+    }
+
+    const promise = axios.get(searchUrl, { params, timeout: 15000 })
+        .then((response) => {
+            if (response?.data) {
+                upstreamCache.set(key, response.data);
+            }
+            return response.data;
+        })
+        .finally(() => {
+            inFlightUpstream.delete(key);
+        });
+
+    inFlightUpstream.set(key, promise);
+    return promise;
+}
 
 // Helper to log requests to DB
 function logRequest(original, cleaned, resolved, action, code) {
@@ -145,7 +180,9 @@ router.get('/', async (req, res) => {
     }
 
     // Check XML Response Cache (10 minutes)
-    const xmlCacheKey = `xml_${JSON.stringify(req.query)}_${requesterType}`;
+    const normalizedReqQuery = { ...req.query };
+    if (normalizedReqQuery.q) normalizedReqQuery.q = normalizeTitleKey(normalizedReqQuery.q);
+    const xmlCacheKey = `xml_${req.baseUrl}_${JSON.stringify(normalizedReqQuery)}_${requesterType}`;
     try {
         const cachedXml = db.prepare('SELECT value FROM PersistentCache WHERE key = ? AND expires_at > CURRENT_TIMESTAMP').get(xmlCacheKey);
         if (cachedXml) {
@@ -258,7 +295,8 @@ router.get('/', async (req, res) => {
     // 3. Deduplicate
     const uniqueMap = new Map();
     resolvedTitles.forEach(item => {
-        const key = item.title.toLowerCase();
+        const key = normalizeTitleKey(item.title);
+        if (!key) return;
         if (!uniqueMap.has(key)) {
             uniqueMap.set(key, { ...item });
         } else {
@@ -269,7 +307,8 @@ router.get('/', async (req, res) => {
         }
     });
 
-    resolvedTitles = Array.from(uniqueMap.values()).slice(0, 4);
+    const isPaginated = Number(req.query.offset || 0) > 0;
+    resolvedTitles = Array.from(uniqueMap.values()).slice(0, isPaginated ? 1 : 3);
 
     // 4. Query Prowlarr
     try {
@@ -283,8 +322,7 @@ router.get('/', async (req, res) => {
                 } else {
                     if (!searchUrl.endsWith('/api')) searchUrl += '/api';
                 }
-                const response = await axios.get(searchUrl, { params, timeout: 15000 });
-                return response.data;
+                return await fetchProwlarrUpstream(searchUrl, params);
             } catch (err) {
                 console.error(`Prowlarr error for query '${item.title}':`, err.message);
                 return null;
@@ -312,6 +350,10 @@ router.get('/', async (req, res) => {
                     }
                 } catch (e) {}
             }
+            try {
+                const tenMins = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+                db.prepare('INSERT OR REPLACE INTO PersistentCache (key, value, expires_at) VALUES (?, ?, ?)').run(xmlCacheKey, finalXml, tenMins);
+            } catch(e) {}
             logRequest(originalQuery, cleanedQuery, resolvedTitles, actionTaken, 200);
             res.set('Content-Type', 'text/xml');
             return res.send(finalXml);
